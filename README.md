@@ -173,3 +173,25 @@ cambiás las tools, otro subdominio, otro secreto.
 - Si algún día preferís credencial en header en vez de URL: claude.ai tiene
   soporte (en beta) de request headers para conectores; el cambio en el
   server es chico — pedírselo a Claude cuando toque.
+
+## Espacio en disco de Chatwoot
+
+Dos scripts que se corren como root en el server. No son herramientas del MCP:
+escriben, y el MCP es solo lectura.
+
+- **`dedup.sh`**: deja una sola copia de cada archivo repetido. Corre por cron
+  todas las noches a las 4 (log en `/var/log/dedup.log`).
+- **`purga.sh`**: borra los PDFs, videos e imágenes que la agencia **envió**
+  hace más de 90 días. El texto del mensaje queda, con una marca que dice qué
+  archivo había. No toca lo que mandó el cliente, los audios ni las
+  conversaciones con la etiqueta `no_borrar`.
+
+```bash
+bash purga.sh ver          # solo lectura: qué borraría y cuánto libera
+bash purga.sh aplicar 20   # prueba con los 20 más viejos
+bash purga.sh aplicar      # todos los que correspondan
+```
+
+Lo borrado no se recupera con el backup de la base. Cada corrida deja un
+registro en `/root/purga/`. Se puede ajustar con variables: `DIAS` (90, mínimo
+30), `CUENTAS` (ids de cuenta de Chatwoot, `3`) y `ETIQUETA` (`no_borrar`).
